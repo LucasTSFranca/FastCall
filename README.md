@@ -160,21 +160,40 @@ npm run build
 
 Também é possível usar `composer run dev`, que inicia vários processos de desenvolvimento em paralelo (servidor, Vite, worker de fila e logs).
 
-## Docker (Windows, macOS e Linux)
+## Docker para desenvolvimento
 
-Instale e inicie o Docker Desktop (Windows/macOS) ou Docker Engine com o plugin Docker Compose (Linux). Na raiz de `FastCall`, execute:
+Instale e inicie o Docker Desktop (Windows/macOS) ou Docker Engine com o plugin Docker Compose (Linux). Copie `.env.example` para `.env`, defina `DB_USERNAME`, `DB_PASSWORD` e `DB_ROOT_PASSWORD` com valores locais não reutilizados e gere a chave da aplicação. Na raiz de `FastCall`, execute:
 
 ```bash
 docker compose up -d --build
-docker compose exec app sh -c "test -f .env || cp .env.example .env"
 docker compose exec app composer install
 docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate --seed
 ```
 
-A aplicação ficará disponível em `http://localhost:8000`. O Docker usa PHP-FPM 8.3, Nginx, MySQL 8 e Node.js 22. O Compose permite alterar as portas publicadas com as variáveis `APP_PORT` (8000), `DB_PORT` (3306) e `VITE_PORT` (5173), caso as portas padrão já estejam ocupadas. O Laravel conecta ao banco pelo host interno `mysql`, independentemente da porta publicada na máquina. O Vite publica os arquivos para o navegador em `localhost` e usa polling para detectar alterações nos arquivos compartilhados com o contêiner. `migrate --seed` aplica migrations pendentes e insere os dados de demonstração sem apagar tabelas existentes; para reiniciar dados, faça isso conscientemente com `migrate:fresh --seed`, que apaga todas as tabelas do banco selecionado.
+A aplicação fica em `http://127.0.0.1:8000`. Os serviços web e Vite só são publicados no loopback; o MySQL fica apenas na rede Docker. Configure `APP_PORT` e `VITE_PORT` no `.env` se as portas padrão estiverem ocupadas. Este Compose monta o código-fonte e inicia o Vite; use-o somente para desenvolvimento. As contas do seeder são apenas para demonstração e nunca devem ser criadas em produção.
 
 Para parar os serviços sem apagar o banco, use `docker compose down`. Evite `docker compose down -v`, pois isso também remove os dados persistidos do MySQL.
+
+## Docker para produção
+
+A produção usa imagens separadas e imutáveis, não monta o código do host, não inicia o Vite e não publica a porta do banco. O Nginx fica acessível apenas em `127.0.0.1:8080`; configure um proxy reverso no servidor para terminar TLS, encaminhar tráfego HTTPS para essa porta e aplicar HSTS.
+
+1. Copie `.env.production.example` para `.env.production`. Esse arquivo é ignorado pelo Git; mantenha vazios `APP_KEY`, `DB_USERNAME`, `DB_PASSWORD` e `DB_ROOT_PASSWORD` no modelo e preencha os valores apenas no arquivo local de produção. Defina `APP_URL` com o endereço HTTPS real.
+2. Gere uma chave Laravel com `docker run --rm php:8.3-cli php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"` e copie o resultado para `APP_KEY`.
+3. Configure senhas fortes e únicas para o usuário da aplicação e para o root do MySQL. Preencha `TRUSTED_PROXIES` com o IP/CIDR do proxy TLS, separado por vírgulas quando houver mais de um.
+4. Valide a configuração e suba os serviços:
+
+   ```bash
+   docker compose --env-file .env.production -f docker-compose.prod.yml config --quiet
+   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+   docker compose --env-file .env.production -f docker-compose.prod.yml exec app php artisan migrate --force
+   docker compose --env-file .env.production -f docker-compose.prod.yml exec app php artisan app:create-admin
+   ```
+
+   O comando `app:create-admin` solicita nome, e-mail e senha sem exibir a senha no terminal; ele exige senha com pelo menos 12 caracteres e só cria o primeiro administrador. **Não execute `db:seed` em produção**, pois o seeder cria contas com credenciais públicas de demonstração.
+
+O Compose de produção força `APP_DEBUG=false` e cookies de sessão `Secure`/`HttpOnly`, exige as variáveis de chave e banco, usa um usuário MySQL dedicado, mantém o banco sem porta publicada e adiciona cabeçalhos de segurança no Nginx. A conexão externa deve ser HTTPS no proxy reverso; não exponha diretamente a porta local 8080 à internet. Faça backup do volume `mysql_data_prod` antes de atualizações e não use `docker compose down -v` para interromper os serviços.
 
 ## Banco de dados: migrations e seeders
 
