@@ -46,17 +46,17 @@ class UserPreferenceTest extends TestCase
         $this->assertSame($colors, $user->fresh()->cores_tema_personalizado);
     }
 
-    public function test_custom_theme_form_is_available_to_authenticated_users(): void
+    public function test_authenticated_layout_uses_a_theme_toggle_instead_of_theme_customizer(): void
     {
         $user = User::factory()->create(['ativo' => true]);
 
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Personalizar cores')
-            ->assertSee('name="cores[background]"', false)
-            ->assertSee('name="cores[buttons]"', false)
-            ->assertSee('name="cores[text]"', false);
+            ->assertSee('data-auth-theme-toggle', false)
+            ->assertSee('class="theme-toggle-btn"', false)
+            ->assertDontSee('class="theme-dot', false)
+            ->assertDontSee('Personalizar cores');
     }
 
     public function test_custom_theme_colors_are_optional_but_must_be_hex_colors_when_provided(): void

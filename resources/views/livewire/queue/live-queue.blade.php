@@ -44,7 +44,7 @@
                     </p>
                 </div>
             @else
-                <table class="data-table" id="queue-table">
+                <table class="data-table queue-table" id="queue-table">
                     <thead>
                         <tr>
                             <th style="width:44px;">

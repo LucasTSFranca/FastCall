@@ -374,6 +374,15 @@ p {
   margin-top: auto;
 }
 
+.sidebar-foot .theme-toggle-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.sidebar-foot .theme-status {
+  text-align: center;
+}
+
 .sidebar-panel {
   padding: 0.85rem;
   border: 1px solid var(--border);
@@ -1022,6 +1031,11 @@ p {
   vertical-align: middle;
 }
 
+.queue-table th,
+.queue-table td {
+  text-align: center;
+}
+
 .data-table tbody tr {
   transition: background var(--transition);
 }
@@ -1039,6 +1053,10 @@ p {
   align-items: center;
   gap: 0.4rem;
   flex-wrap: wrap;
+}
+
+.queue-table .actions-cell {
+  justify-content: center;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -1806,7 +1824,11 @@ p {
 
 .client-hero {
   position: relative;
+  width: calc(100% - 2.2rem);
+  max-width: 420px;
+  margin: 1rem auto 0;
   padding: 1.1rem 1.25rem 2.6rem;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   isolation: isolate;
   color: #fff;
@@ -1847,6 +1869,7 @@ p {
 
 .client-table-block {
   margin-top: 2.2rem;
+  text-align: center;
 }
 
 .client-company {
@@ -1870,9 +1893,19 @@ p {
 .client-body {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  width: 100%;
   gap: 0.85rem;
   padding: 0 1.1rem 2rem;
-  margin-top: -1.6rem;
+  margin-top: 0.5rem;
+}
+
+#state-idle,
+#state-waiting,
+#state-progress,
+#state-done {
+  width: 100%;
+  max-width: 420px;
 }
 
 .client-card {
@@ -2049,6 +2082,7 @@ p {
 }
 
 .client-foot {
+  width: 100%;
   margin-top: auto;
   padding: 1.25rem;
   text-align: center;
@@ -2081,13 +2115,17 @@ p {
 }
 
 .code-block {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
   padding: 0.8rem 0.95rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   font-size: 0.78rem;
   color: var(--text-secondary);
-  word-break: break-all;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .pagination-wrapper {

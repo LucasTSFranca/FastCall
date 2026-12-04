@@ -98,52 +98,12 @@
         </nav>
 
         <div class="sidebar-foot">
-            {{-- Seletor de tema --}}
-            <div class="sidebar-panel">
-                <p class="sidebar-panel-label"><x-icon name="palette" :size="13" /> Aparência</p>
-                <div class="theme-control">
-                    <div class="theme-switcher" role="group" aria-labelledby="theme-control-label">
-                        <span id="theme-control-label" class="visually-hidden">Aparência</span>
-                        @foreach(config('themes') as $themeKey => $theme)
-                            <button
-                                class="theme-dot theme-{{ $themeKey }} {{ $activeTheme === $themeKey ? 'active' : '' }}"
-                                data-theme="{{ $themeKey }}"
-                                style="--theme-swatch: {{ $themeKey === 'personalizado' ? $customThemeColors['buttons'] : $theme['swatch'] }}; --theme-secondary-swatch: {{ $themeKey === 'personalizado' ? $customThemeColors['background'] : $theme['secondary'] }}"
-                                title="{{ $theme['name'] }} — {{ $theme['harmony'] }}"
-                                aria-label="Usar tema {{ $theme['name'] }}, harmonia {{ $theme['harmony'] }}"
-                                aria-pressed="{{ $activeTheme === $themeKey ? 'true' : 'false' }}"
-                                type="button"
-                            ></button>
-                        @endforeach
-                    </div>
-
-                    <details class="theme-customizer" id="theme-customizer" {{ $activeTheme !== 'personalizado' ? 'hidden' : '' }}>
-                        <summary>Personalizar cores</summary>
-                        <form id="custom-theme-form" class="theme-customizer-panel">
-                            <p>As cores personalizadas são opcionais e salvas somente para sua conta.</p>
-                            @foreach([
-                                'background' => 'Fundo',
-                                'buttons' => 'Botões',
-                                'text' => 'Textos',
-                            ] as $colorKey => $colorLabel)
-                                <label class="theme-color-field" for="theme-color-{{ $colorKey }}">
-                                    <span>{{ $colorLabel }}</span>
-                                    <input
-                                        id="theme-color-{{ $colorKey }}"
-                                        name="cores[{{ $colorKey }}]"
-                                        type="color"
-                                        value="{{ $customThemeColors[$colorKey] }}"
-                                        data-custom-color="{{ $colorKey }}"
-                                    >
-                                </label>
-                            @endforeach
-                            <button class="btn btn-accent btn-sm" type="submit">Salvar cores</button>
-                        </form>
-                    </details>
-
-                    <span id="theme-status" class="theme-status" role="status" aria-live="polite"></span>
-                </div>
-            </div>
+            <button type="button" class="theme-toggle-btn" data-auth-theme-toggle aria-label="Alternar entre tema claro e escuro">
+                <x-icon name="sun" :size="15" class="icon-sun" />
+                <x-icon name="moon" :size="15" class="icon-moon" />
+                Tema
+            </button>
+            <span id="theme-status" class="theme-status" role="status" aria-live="polite"></span>
 
             <div class="user-card">
                 <span class="avatar" aria-hidden="true">{{ $userInitials }}</span>

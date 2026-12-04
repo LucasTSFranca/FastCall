@@ -86,6 +86,35 @@ themeButtons.forEach((button) => {
     });
 });
 
+const authenticatedThemeToggle = document.querySelector('[data-auth-theme-toggle]');
+
+if (authenticatedThemeToggle) {
+    authenticatedThemeToggle.addEventListener('click', async () => {
+        const previousTheme = root.dataset.theme;
+        const nextTheme = previousTheme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = nextTheme;
+        authenticatedThemeToggle.disabled = true;
+
+        if (themeStatus) {
+            themeStatus.textContent = '';
+            delete themeStatus.dataset.state;
+        }
+
+        try {
+            await saveTheme(nextTheme);
+        } catch (error) {
+            root.dataset.theme = previousTheme;
+            if (themeStatus) {
+                themeStatus.textContent = error.message || 'Não foi possível salvar a aparência. Tente novamente.';
+                themeStatus.dataset.state = 'error';
+            }
+            console.error('Não foi possível salvar a preferência de tema.', error);
+        } finally {
+            authenticatedThemeToggle.disabled = false;
+        }
+    });
+}
+
 customThemeForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const colors = readCustomColors();
