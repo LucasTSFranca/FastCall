@@ -4,97 +4,98 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="{{ config('themes')[$table->company->tema ?? 'dark']['swatch'] ?? '#315b83' }}">
+    <meta name="theme-color" content="{{ config('themes')[$table->company->tema ?? 'dark']['swatch'] ?? '#5b4bf0' }}">
     <title>FastCall — {{ $table->display_name }}</title>
     @vite(['resources/css/app.css'])
 </head>
 <body class="client-page">
 
-<div class="client-container">
-    <x-brand class="client-logo" />
+<div class="client-shell">
+    <header class="client-hero">
+        <img src="{{ asset('images/hero-table.jpg') }}" alt="Mesa de restaurante à espera de atendimento">
+        <div class="client-hero-top">
+            <x-brand class="brand-on-dark" />
+            <span class="hero-eyebrow" style="margin:0;"><span class="pulse-dot"></span> Ao vivo</span>
+        </div>
 
-    <div class="table-info">
-        <p class="table-label">{{ $table->company->nome }}</p>
-        <h1 class="table-number">{{ $table->display_name }}</h1>
-    </div>
+        <div class="client-table-block">
+            <span class="client-company">{{ $table->company->nome }}</span>
+            <h1 class="client-table-name">{{ $table->display_name }}</h1>
+        </div>
+    </header>
 
-    {{-- ── Estado: Sem chamado ────────────────────────────────────────── --}}
-    <div id="state-idle" class="{{ $activeCall ? 'hidden' : '' }}" style="width:100%;">
-        <div class="client-card">
-            <p class="client-hint">
-                Escolha como podemos ajudar você.
-            </p>
-            <div class="client-service-actions">
-                <button class="btn-call-main btn-service" data-service="atendimento" type="button">
-                    🔔 Chamar Atendente
-                </button>
-                <button class="btn-call-secondary btn-service" data-service="pedir_conta" type="button">
-                    🧾 Pedir a Conta
-                </button>
+    <main class="client-body">
+        {{-- ── Estado: Sem chamado ────────────────────────────────────────── --}}
+        <div id="state-idle" class="{{ $activeCall ? 'hidden' : '' }}">
+            <div class="client-card">
+                <p class="client-hint">Escolha como podemos ajudar você.</p>
+                <div class="client-service-actions">
+                    <button class="btn-call-main btn-service" data-service="atendimento" type="button">
+                        <x-icon name="bell" :size="21" /> Chamar Atendente
+                    </button>
+                    <button class="btn-call-secondary btn-service" data-service="pedir_conta" type="button">
+                        <x-icon name="receipt" :size="21" /> Pedir a Conta
+                    </button>
+                </div>
             </div>
         </div>
-    </div>
 
-    {{-- ── Estado: Na Fila ────────────────────────────────────────────── --}}
-    <div
-        id="state-waiting"
-        class="{{ $activeCall ? '' : 'hidden' }}"
-        data-call-id="{{ $activeCall?->id }}"
-        style="width:100%;"
-    >
-        <div class="client-card queue-card">
-            <p class="queue-label" id="requested-service">
-                {{ $activeCall?->tipo_servico === 'pedir_conta' ? 'Pedido de conta' : 'Atendimento solicitado' }}
-            </p>
-            <p class="queue-label">Sua posição na fila</p>
-            <div class="queue-position" id="queue-position">
-                {{ $activePosition ?? '—' }}
+        {{-- ── Estado: Na Fila ────────────────────────────────────────────── --}}
+        <div
+            id="state-waiting"
+            class="{{ $activeCall ? '' : 'hidden' }}"
+            data-call-id="{{ $activeCall?->id }}"
+        >
+            <div class="client-card">
+                <p class="queue-label" id="requested-service">
+                    {{ $activeCall?->tipo_servico === 'pedir_conta' ? 'Pedido de conta' : 'Atendimento solicitado' }}
+                </p>
+                <p class="queue-label">Sua posição na fila</p>
+                <div class="queue-position" id="queue-position">
+                    {{ $activePosition ?? '—' }}
+                </div>
+                <p class="queue-subtitle" id="queue-subtitle" aria-live="polite">
+                    Aguarde, um atendente virá até você em breve.
+                </p>
+                <div class="queue-animation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
             </div>
-            <p class="queue-subtitle" id="queue-subtitle" aria-live="polite">
-                Aguarde, um atendente virá até você em breve.
-            </p>
-            <div class="queue-animation">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
-        </div>
-        <div style="height:0.75rem;"></div>
-        <button id="btn-cancel" class="btn-cancel" type="button">
-            ✕ Cancelar e sair da fila
-        </button>
-    </div>
-
-    {{-- ── Estado: Em Atendimento ─────────────────────────────────────── --}}
-    <div id="state-progress" class="hidden" style="width:100%;">
-        <div class="client-card progress-card">
-            <div class="progress-icon">🙋</div>
-            <h2>{{ $activeCall?->tipo_servico === 'pedir_conta' ? 'Sua conta está a caminho!' : 'Atendente a caminho!' }}</h2>
-            <p id="progress-description">
-                {{ $activeCall?->tipo_servico === 'pedir_conta' ? 'Estamos preparando sua conta.' : 'Um atendente está se dirigindo à sua mesa agora.' }}
-            </p>
-        </div>
-    </div>
-
-    {{-- ── Estado: Atendimento concluído ──────────────────────────────── --}}
-    <div id="state-done" class="hidden" style="width:100%;">
-        <div class="client-card" style="text-align:center;">
-            <div style="font-size:3.5rem;margin-bottom:1rem;">✅</div>
-            <h2 style="font-size:1.3rem;font-weight:800;color:var(--success);margin:0 0 0.5rem;">
-                Atendimento encerrado!
-            </h2>
-            <p style="color:var(--text-secondary);margin:0 0 1.5rem;">
-                Obrigado! Esperamos que sua visita tenha sido ótima.
-            </p>
-            <button
-                type="button"
-                class="btn-call-main"
-                onclick="location.reload()"
-            >
-                🔔 Chamar Novamente
+            <div style="height:0.75rem;"></div>
+            <button id="btn-cancel" class="btn-cancel" type="button">
+                Cancelar e sair da fila
             </button>
         </div>
-    </div>
+
+        {{-- ── Estado: Em Atendimento ─────────────────────────────────────── --}}
+        <div id="state-progress" class="hidden">
+            <div class="client-card progress-card">
+                <div class="progress-icon"><x-icon name="bell" :size="30" /></div>
+                <h2>{{ $activeCall?->tipo_servico === 'pedir_conta' ? 'Sua conta está a caminho!' : 'Atendente a caminho!' }}</h2>
+                <p id="progress-description">
+                    {{ $activeCall?->tipo_servico === 'pedir_conta' ? 'Estamos preparando sua conta.' : 'Um atendente está se dirigindo à sua mesa agora.' }}
+                </p>
+            </div>
+        </div>
+
+        {{-- ── Estado: Atendimento concluído ──────────────────────────────── --}}
+        <div id="state-done" class="hidden">
+            <div class="client-card">
+                <div class="state-done-icon"><x-icon name="check-circle" :size="30" /></div>
+                <h2 style="font-size:1.3rem;font-weight:800;">Atendimento encerrado!</h2>
+                <p style="color:var(--text-secondary);margin:0.4rem 0 1.4rem;">
+                    Obrigado! Esperamos que sua visita tenha sido ótima.
+                </p>
+                <button type="button" class="btn-call-main" onclick="location.reload()">
+                    <x-icon name="bell" :size="20" /> Chamar novamente
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <p class="client-foot">FastCall — atendimento à mesa por QR Code e NFC</p>
 </div>
 
 <script>

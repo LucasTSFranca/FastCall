@@ -2,10 +2,15 @@
 @section('title', isset($user) ? 'Editar Usuário' : 'Novo Usuário')
 
 @section('content')
-<div style="max-width:560px; margin: 0 auto;">
-    <div class="page-header" style="justify-content:space-between; margin-bottom:1.5rem;">
-        <h1 class="page-title">{{ isset($user) ? '✏️ Editar Usuário' : '➕ Novo Usuário' }}</h1>
-        <a href="{{ $isAdmin ? route('admin.users.index') : route('queue.index') }}" class="btn btn-ghost">← Voltar</a>
+<div class="form-narrow">
+    <div class="page-header" style="margin-bottom:1.5rem;">
+        <div>
+            <p class="page-eyebrow"><x-icon name="users" :size="13" /> Equipe</p>
+            <h1 class="page-title">{{ isset($user) ? 'Editar usuário' : 'Novo usuário' }}</h1>
+        </div>
+        <a href="{{ $isAdmin ? route('admin.users.index') : route('queue.index') }}" class="btn btn-ghost">
+            <x-icon name="arrow-left" :size="16" /> Voltar
+        </a>
     </div>
 
     <div class="card">
@@ -63,7 +68,7 @@
 
                 <div class="form-group">
                     <label class="form-label" for="password_confirmation">
-                        Confirmar Senha {{ isset($user) ? '(se alterar)' : '*' }}
+                        Confirmar senha {{ isset($user) ? '(se alterar)' : '*' }}
                     </label>
                     <input id="password_confirmation" type="password" name="password_confirmation"
                            class="form-input" placeholder="Repita a senha"
@@ -94,19 +99,17 @@
                         <span class="form-label" style="margin:0;">
                             Usuário ativo
                             @if(isset($user) && $user->id === auth()->id())
-                                <small style="color:var(--text-muted);">(sua própria conta)</small>
+                                <span class="form-hint">(sua própria conta)</span>
                             @endif
                         </span>
                     </label>
-                    <small style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">
-                        Usuários desativados são impedidos de fazer login no sistema.
-                    </small>
+                    <span class="form-hint">Usuários desativados são impedidos de fazer login no sistema.</span>
                 </div>
 
-                <div style="display:flex;gap:0.75rem;justify-content:flex-end;margin-top:1.5rem;">
+                <div class="form-actions">
                     <a href="{{ $isAdmin ? route('admin.users.index') : route('queue.index') }}" class="btn btn-ghost">Cancelar</a>
                     <button type="submit" class="btn btn-accent">
-                        {{ isset($user) ? 'Salvar Alterações' : 'Criar Usuário' }}
+                        {{ isset($user) ? 'Salvar alterações' : 'Criar usuário' }}
                     </button>
                 </div>
             </form>

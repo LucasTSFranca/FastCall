@@ -3,15 +3,23 @@
 
 @section('content')
 <div class="page-header">
-    <h1 class="page-title">🏢 Empresas Cadastradas</h1>
-    <a href="{{ route('admin.companies.create') }}" class="btn btn-accent">+ Nova Empresa</a>
+    <div>
+        <p class="page-eyebrow"><x-icon name="building" :size="13" /> Administração</p>
+        <h1 class="page-title">Empresas cadastradas</h1>
+        <p class="page-subtitle">Gerencie os restaurantes e estabelecimentos que usam o FastCall.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ route('admin.companies.create') }}" class="btn btn-accent">
+            <x-icon name="plus" :size="16" /> Nova empresa
+        </a>
+    </div>
 </div>
 
 <div class="card">
-    <div class="card-body" style="padding:0;">
+    <div class="card-body card-body--flush">
         @if($companies->isEmpty())
             <div class="empty-state">
-                <span class="empty-icon">🏢</span>
+                <span class="empty-icon"><x-icon name="building" :size="24" /></span>
                 <p>Nenhuma empresa cadastrada.</p>
             </div>
         @else
@@ -31,12 +39,10 @@
                     @foreach($companies as $company)
                     <tr>
                         <td><strong>{{ $company->nome }}</strong></td>
-                        <td style="font-family:monospace;font-size:0.82rem;color:var(--text-muted);">{{ $company->identificador }}</td>
+                        <td style="font-family:ui-monospace,monospace;font-size:0.8rem;color:var(--text-muted);">{{ $company->identificador }}</td>
                         <td style="color:var(--text-secondary);">{{ $company->cnpj ?? '—' }}</td>
                         <td>
-                            <span class="status-badge" style="background:var(--accent-light);color:var(--accent);">
-                                {{ config('themes')[$company->tema]['name'] ?? ucfirst($company->tema) }}
-                            </span>
+                            <span class="role-pill">{{ config('themes')[$company->tema]['name'] ?? ucfirst($company->tema) }}</span>
                         </td>
                         <td style="color:var(--text-secondary);">{{ $company->users_count }}</td>
                         <td>
@@ -44,9 +50,9 @@
                                 @csrf
                                 <button type="submit"
                                         class="status-badge {{ $company->ativo ? 'status-concluido' : 'status-cancelado' }}"
-                                        style="cursor:pointer;border:none;font:inherit;padding:0.25rem 0.6rem;"
+                                        style="cursor:pointer;border:none;font:inherit;padding:0.28rem 0.6rem;"
                                         title="Clique para {{ $company->ativo ? 'desativar' : 'ativar' }} esta empresa">
-                                    {{ $company->ativo ? '✅ Ativa' : '❌ Inativa' }}
+                                    {{ $company->ativo ? 'Ativa' : 'Inativa' }}
                                 </button>
                             </form>
                         </td>
@@ -64,7 +70,7 @@
                     @endforeach
                 </tbody>
             </table>
-            <div style="padding:1rem 1.5rem;">{{ $companies->links() }}</div>
+            <div class="pagination-wrapper">{{ $companies->links() }}</div>
         @endif
     </div>
 </div>

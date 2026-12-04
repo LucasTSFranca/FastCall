@@ -3,32 +3,36 @@
 
 @section('content')
 <div class="page-header">
-    <h1 class="page-title">📷 QR Code — {{ $table->display_name }}</h1>
-    <a href="{{ route('tables.index') }}" class="btn btn-ghost">← Voltar</a>
+    <div>
+        <p class="page-eyebrow"><x-icon name="qr" :size="13" /> Mesa {{ $table->identificador }}</p>
+        <h1 class="page-title">QR Code — {{ $table->display_name }}</h1>
+        <p class="page-subtitle">Fixe este QR Code na mesa para que os clientes possam chamar atendimento.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ route('tables.index') }}" class="btn btn-ghost">
+            <x-icon name="arrow-left" :size="16" /> Voltar
+        </a>
+    </div>
 </div>
 
 <div class="qr-container">
-    <div class="card" style="width:100%;max-width:420px;">
+    <div class="card" style="width:100%;max-width:440px;">
         <div class="card-body" style="text-align:center;">
-            <p style="color:var(--text-muted);font-size:0.875rem;margin:0 0 1.5rem;">
-                Fixe este QR Code na mesa para que os clientes possam chamar atendimento.
-            </p>
-
             <div class="qr-wrapper">
                 {!! $qrCode !!}
             </div>
 
-            <div style="margin-top:1.5rem;padding:0.875rem;background:var(--bg-secondary);border-radius:var(--radius-sm);border:1px solid var(--border);">
-                <p style="font-size:0.75rem;color:var(--text-muted);margin:0 0 0.25rem;">URL do QR Code:</p>
-                <code style="font-size:0.8rem;color:var(--text-secondary);word-break:break-all;">{{ $url }}</code>
+            <div style="margin-top:1.5rem;">
+                <p class="form-hint" style="margin-bottom:0.35rem;">URL do QR Code:</p>
+                <code class="code-block">{{ $url }}</code>
             </div>
 
-            <div style="display:flex;gap:0.75rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap;">
+            <div style="display:flex;gap:0.6rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap;">
                 <button onclick="window.print()" class="btn btn-accent">
-                    🖨️ Imprimir
+                    <x-icon name="printer" :size="16" /> Imprimir
                 </button>
                 <a href="{{ $url }}" target="_blank" class="btn btn-ghost">
-                    🔗 Testar Link
+                    <x-icon name="bolt" :size="16" /> Testar link
                 </a>
             </div>
         </div>
@@ -37,7 +41,9 @@
 
 <style>
 @media print {
-    .navbar, .page-header, .btn { display: none !important; }
+    .sidebar, .topbar, .page-header, .btn { display: none !important; }
+    .app-shell { display: block; }
+    .main-content { padding: 0; }
     .qr-container { margin: 0; }
     .card { border: none; box-shadow: none; }
     .qr-wrapper { background: #fff; padding: 1rem; }

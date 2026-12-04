@@ -1,37 +1,45 @@
 <div wire:poll.5s>
-    <div class="page-header" style="margin-bottom:1rem;">
-        <span style="color:var(--text-muted);">Chamados ativos</span>
-        <span class="badge-count" id="queue-count">{{ $calls->count() }}</span>
-    </div>
-
-    @if($overdueCalls->isNotEmpty())
-        <div class="alert alert-warning overdue-notification" role="status" aria-live="polite">
-            <div>
-                <strong>
-                    ⚠️ {{ $overdueCalls->count() === 1 ? 'Há uma mesa aguardando há mais de 5 minutos.' : "Há {$overdueCalls->count()} mesas aguardando há mais de 5 minutos." }}
-                </strong>
-                <ul>
-                    @foreach($overdueCalls as $overdueCall)
-                        <li>
-                            {{ $overdueCall->table->display_name }} —
-                            {{ \App\Models\QueueCall::SERVICE_TYPES[$overdueCall->tipo_servico] ?? $overdueCall->tipo_servico }}
-                            ({{ $overdueCall->chamado_em->diffForHumans() }})
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    @endif
-
     <div class="card">
-        <div class="card-body" style="padding:0;">
+        <div class="card-header">
+            <div>
+                <p class="card-title">Chamados ativos</p>
+                <p class="card-subtitle">Atualizados automaticamente a cada 5 segundos</p>
+            </div>
+            <span class="badge-count" id="queue-count">{{ $calls->count() }}</span>
+        </div>
+
+        <div class="card-body card-body--flush">
+            @if($overdueCalls->isNotEmpty())
+                <div style="padding:1rem 1.4rem 0;">
+                    <div class="alert alert-warning overdue-notification" role="status" aria-live="polite" style="margin-bottom:0;">
+                        <span style="display:grid;place-items:center;width:2rem;height:2rem;border-radius:0.7rem;background:var(--warning-soft);flex:0 0 auto;">
+                            <x-icon name="alert" :size="17" />
+                        </span>
+                        <div>
+                            <strong>
+                                {{ $overdueCalls->count() === 1 ? 'Há uma mesa aguardando há mais de 5 minutos.' : "Há {$overdueCalls->count()} mesas aguardando há mais de 5 minutos." }}
+                            </strong>
+                            <ul>
+                                @foreach($overdueCalls as $overdueCall)
+                                    <li>
+                                        {{ $overdueCall->table->display_name }} —
+                                        {{ \App\Models\QueueCall::SERVICE_TYPES[$overdueCall->tipo_servico] ?? $overdueCall->tipo_servico }}
+                                        ({{ $overdueCall->chamado_em->diffForHumans() }})
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
             @if($calls->isEmpty())
                 <div class="empty-state">
-                    <span class="empty-icon">✅</span>
-                    <p style="font-size:1rem;font-weight:600;color:var(--text-secondary);">
+                    <span class="empty-icon"><x-icon name="check-circle" :size="24" /></span>
+                    <p style="font-size:0.98rem;font-weight:700;color:var(--text-primary);">
                         Nenhuma mesa aguardando atendimento.
                     </p>
-                    <p style="color:var(--text-muted);font-size:0.875rem;">
+                    <p>
                         Os chamados aparecerão aqui em tempo real conforme as mesas escanearem o QR Code.
                     </p>
                 </div>
@@ -39,10 +47,10 @@
                 <table class="data-table" id="queue-table">
                     <thead>
                         <tr>
-                            <th style="width:40px;">
+                            <th style="width:44px;">
                                 <input type="checkbox" id="select-all" title="Selecionar todos os chamados" aria-label="Selecionar todos os chamados">
                             </th>
-                            <th style="width:60px;">#</th>
+                            <th style="width:64px;">#</th>
                             <th>Mesa</th>
                             <th>Serviço</th>
                             <th>Situação</th>
@@ -63,24 +71,23 @@
                                         class="row-checkbox"
                                     >
                                 </td>
+                                <td><span class="badge-count">{{ $call->posicao_atual ?? '—' }}</span></td>
                                 <td>
-                                    <span class="badge-count">{{ $call->posicao_atual ?? '—' }}</span>
-                                </td>
-                                <td>
-                                    <strong style="color:var(--text-primary);">
-                                        {{ $call->table->display_name }}
-                                    </strong>
+                                    <strong style="color:var(--text-primary);">{{ $call->table->display_name }}</strong>
                                     @if(!auth()->user()->empresa_id && $call->company)
-                                        <span style="display:inline-block;margin-left:0.35rem;padding:0.15rem 0.5rem;border-radius:var(--radius-sm);background:var(--bg-secondary);font-size:0.75rem;color:var(--accent);">
-                                            {{ $call->company->nome }}
-                                        </span>
+                                        <span class="role-pill" style="margin-left:0.35rem;">{{ $call->company->nome }}</span>
                                     @endif
                                     @if($call->table->identificador !== $call->table->nome_exibicao)
                                         <br>
                                         <small style="color:var(--text-muted);">Identificador: {{ $call->table->identificador }}</small>
                                     @endif
                                 </td>
-                                <td>{{ \App\Models\QueueCall::SERVICE_TYPES[$call->tipo_servico] ?? $call->tipo_servico }}</td>
+                                <td>
+                                    <span style="display:inline-flex;align-items:center;gap:0.4rem;">
+                                        <x-icon :name="$call->tipo_servico === 'pedir_conta' ? 'receipt' : 'bell'" :size="15" />
+                                        {{ \App\Models\QueueCall::SERVICE_TYPES[$call->tipo_servico] ?? $call->tipo_servico }}
+                                    </span>
+                                </td>
                                 <td>
                                     <span class="status-badge status-{{ $call->situacao }}">
                                         {{ __('ui.queue_status.' . $call->situacao) }}
@@ -98,14 +105,14 @@
                                             <form method="POST" action="{{ route('queue.attend', $call) }}">
                                                 @csrf
                                                 <button type="submit" class="btn btn-accent btn-sm">
-                                                    Atender
+                                                    <x-icon name="bell" :size="14" /> Atender
                                                 </button>
                                             </form>
                                         @endif
                                         <form method="POST" action="{{ route('queue.close', $call) }}">
                                             @csrf
                                             <button type="submit" class="btn btn-success btn-sm">
-                                                ✓ Fechar
+                                                <x-icon name="check" :size="14" /> Fechar
                                             </button>
                                         </form>
                                     </div>

@@ -3,10 +3,16 @@
 
 @section('content')
 <div class="page-header">
-    <h1 class="page-title">📊 Relatório de Atendimentos</h1>
-    <a href="{{ route('reports.export', array_filter($filters)) }}" class="btn btn-accent">
-        ⬇ Exportar CSV
-    </a>
+    <div>
+        <p class="page-eyebrow"><x-icon name="chart" :size="13" /> Análise</p>
+        <h1 class="page-title">Relatório de atendimentos</h1>
+        <p class="page-subtitle">Filtre por empresa, pessoa ou serviço e exporte o resumo em CSV.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ route('reports.export', array_filter($filters)) }}" class="btn btn-accent">
+            <x-icon name="download" :size="16" /> Exportar CSV
+        </a>
+    </div>
 </div>
 
 <div class="card" style="margin-bottom:1.5rem;">
@@ -65,18 +71,26 @@
 
 <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
     <div class="stat-card">
-        <span class="stat-icon">🧾</span>
-        <span class="stat-label">Atendimentos registrados</span>
+        <div class="stat-top">
+            <span class="stat-label">Atendimentos registrados</span>
+            <span class="stat-icon tone-violet"><x-icon name="receipt" :size="19" /></span>
+        </div>
         <span class="stat-value">{{ $total }}</span>
+        <span class="stat-foot">Com os filtros atuais</span>
     </div>
 </div>
 
 <div class="card">
-    <div class="card-header">Resumo de atendimentos</div>
-    <div class="card-body" style="padding:0;">
+    <div class="card-header">
+        <div>
+            <p class="card-title">Resumo de atendimentos</p>
+            <p class="card-subtitle">Contagens por empresa, responsável, serviço e situação</p>
+        </div>
+    </div>
+    <div class="card-body card-body--flush">
         @if($rows->isEmpty())
             <div class="empty-state">
-                <span class="empty-icon">📊</span>
+                <span class="empty-icon"><x-icon name="chart" :size="24" /></span>
                 <p>Nenhum atendimento encontrado com os filtros selecionados.</p>
             </div>
         @else
@@ -93,8 +107,8 @@
                 <tbody>
                     @foreach($rows as $row)
                         <tr>
-                            <td>{{ $row->empresa }}</td>
-                            <td>{{ $row->atendente ?? 'Não atribuído' }}</td>
+                            <td><strong>{{ $row->empresa }}</strong></td>
+                            <td style="color:var(--text-secondary);">{{ $row->atendente ?? 'Não atribuído' }}</td>
                             <td>{{ $serviceTypes[$row->tipo_servico] ?? $row->tipo_servico }}</td>
                             <td>{{ __('ui.queue_status.' . $row->situacao) }}</td>
                             <td><strong>{{ $row->quantidade }}</strong></td>
