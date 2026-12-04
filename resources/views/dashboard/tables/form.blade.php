@@ -2,12 +2,18 @@
 @section('title', isset($table) ? 'Editar Mesa' : 'Nova Mesa')
 
 @section('content')
-<div style="max-width:560px; margin: 0 auto;">
-    <div class="page-header" style="justify-content:space-between; margin-bottom:1.5rem;">
-        <h1 class="page-title">
-            {{ isset($table) ? '✏️ Editar Mesa' : '➕ Nova Mesa' }}
-        </h1>
-        <a href="{{ route('tables.index') }}" class="btn btn-ghost">← Voltar</a>
+<div class="form-narrow">
+    <div class="page-header" style="margin-bottom:1.5rem;">
+        <div>
+            <p class="page-eyebrow"><x-icon name="table" :size="13" /> Salão</p>
+            <h1 class="page-title">{{ isset($table) ? 'Editar mesa' : 'Nova mesa' }}</h1>
+            <p class="page-subtitle">
+                {{ isset($table) ? 'Atualize os dados desta mesa e o respetivo QR Code.' : 'Crie uma mesa para gerar o QR Code de atendimento.' }}
+            </p>
+        </div>
+        <a href="{{ route('tables.index') }}" class="btn btn-ghost">
+            <x-icon name="arrow-left" :size="16" /> Voltar
+        </a>
     </div>
 
     <div class="card">
@@ -40,7 +46,7 @@
 
                 <div class="form-group">
                     <label class="form-label" for="identificador">
-                        Identificador da Mesa <span style="color:var(--danger)">*</span>
+                        Identificador da mesa <span style="color:var(--danger)">*</span>
                     </label>
                     <input
                         id="identificador"
@@ -52,9 +58,7 @@
                         required
                         maxlength="20"
                     >
-                    <small style="color:var(--text-muted);font-size:0.78rem;">
-                        Código único para identificar a mesa internamente.
-                    </small>
+                    <span class="form-hint">Código único para identificar a mesa internamente.</span>
                     @error('identificador')
                         <span class="form-error">{{ $message }}</span>
                     @enderror
@@ -87,9 +91,7 @@
                         placeholder="Ex: 04:A3:B2:C1:D0"
                         maxlength="100"
                     >
-                    <small style="color:var(--text-muted);font-size:0.78rem;">
-                        Identificador da etiqueta NFC instalada na mesa, se houver.
-                    </small>
+                    <span class="form-hint">Identificador da etiqueta NFC instalada na mesa, se houver.</span>
                     @error('identificador_etiqueta_nfc')
                         <span class="form-error">{{ $message }}</span>
                     @enderror
@@ -106,27 +108,23 @@
                         >
                         <span class="form-label" style="margin:0;">Mesa ativa</span>
                     </label>
-                    <small style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">
-                        Mesas inativas não aceitam novos chamados pelo QR Code.
-                    </small>
+                    <span class="form-hint">Mesas inativas não aceitam novos chamados pelo QR Code.</span>
                 </div>
 
                 @if(isset($table))
-                <div class="form-group" style="padding:0.75rem;background:var(--bg-secondary);border-radius:var(--radius-sm);border:1px solid var(--border);">
+                <div class="form-group" style="padding:0.9rem;background:var(--bg-secondary);border-radius:var(--radius-sm);border:1px solid var(--border);">
                     <span class="form-label">Token do QR Code</span>
-                    <code style="display:block;font-size:0.75rem;color:var(--text-muted);word-break:break-all;margin-top:0.25rem;">
-                        {{ $table->token_qr }}
-                    </code>
-                    <a href="{{ route('tables.qr', $table) }}" class="btn btn-ghost btn-sm" style="margin-top:0.75rem;">
-                        📷 Ver/Imprimir QR Code
+                    <code class="code-block" style="margin-top:0.3rem;">{{ $table->token_qr }}</code>
+                    <a href="{{ route('tables.qr', $table) }}" class="btn btn-ghost btn-sm" style="margin-top:0.75rem;align-self:flex-start;">
+                        <x-icon name="qr" :size="14" /> Ver / imprimir QR Code
                     </a>
                 </div>
                 @endif
 
-                <div style="display:flex;gap:0.75rem;justify-content:flex-end;margin-top:1.5rem;">
+                <div class="form-actions">
                     <a href="{{ route('tables.index') }}" class="btn btn-ghost">Cancelar</a>
                     <button type="submit" class="btn btn-accent">
-                        {{ isset($table) ? 'Salvar Alterações' : 'Criar Mesa' }}
+                        {{ isset($table) ? 'Salvar alterações' : 'Criar mesa' }}
                     </button>
                 </div>
             </form>

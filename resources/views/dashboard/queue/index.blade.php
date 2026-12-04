@@ -3,15 +3,15 @@
 
 @section('content')
 <div class="page-header">
-    <h1 class="page-title">
-        <span class="pulse-dot"></span>
-        Fila de Chamados
-    </h1>
+    <div>
+        <p class="page-eyebrow"><span class="pulse-dot"></span> Tempo real</p>
+        <h1 class="page-title">Fila de chamados</h1>
+        <p class="page-subtitle">Acompanhe os pedidos das mesas e assuma cada atendimento assim que puder.</p>
+    </div>
 
     <div class="header-actions">
-        {{-- Botão de fechar em lote (aparece ao selecionar) --}}
-        <span id="selected-count" class="hidden" style="color:var(--text-muted);font-size:0.875rem;">
-            <span id="sel-num">0</span> selecionados
+        <span id="selected-count" class="hidden" style="color:var(--text-muted);font-size:0.82rem;">
+            <strong id="sel-num">0</strong> selecionados
         </span>
 
         <button
@@ -20,16 +20,16 @@
             class="btn btn-warning hidden"
             onclick="document.getElementById('batch-form').submit()"
         >
-            ✓ Fechar Selecionados
+            <x-icon name="check" :size="16" /> Fechar selecionados
         </button>
 
         @if(auth()->user()->canManageTables())
         <button
             type="button"
-            class="btn btn-danger"
+            class="btn btn-ghost"
             onclick="document.getElementById('clear-modal').showModal()"
         >
-            🗑 Limpar Fila
+            <x-icon name="trash" :size="16" /> Limpar fila
         </button>
         @endif
     </div>
@@ -46,12 +46,12 @@
 @if(auth()->user()->canManageTables())
 <dialog id="clear-modal" class="modal">
     <div class="modal-box">
-        <h3>⚠️ Limpar Toda a Fila</h3>
+        <h3>Limpar toda a fila</h3>
         <p>
             Esta ação encerrará <strong>todos os chamados ativos</strong> da empresa.
             Use apenas em situações de emergência ou fim de expediente.
             <br><br>
-            Para confirmar, digite <code style="background:var(--bg-hover);padding:0.1rem 0.4rem;border-radius:4px;">CONFIRMAR</code> abaixo:
+            Para confirmar, digite <code style="background:var(--bg-hover);padding:0.1rem 0.4rem;border-radius:6px;">CONFIRMAR</code> abaixo:
         </p>
         <form method="POST" action="{{ route('queue.clear.all') }}">
             @csrf
@@ -78,7 +78,7 @@
                     Cancelar
                 </button>
                 <button type="submit" class="btn btn-danger">
-                    🗑 Limpar Fila Agora
+                    <x-icon name="trash" :size="16" /> Limpar fila agora
                 </button>
             </div>
         </form>

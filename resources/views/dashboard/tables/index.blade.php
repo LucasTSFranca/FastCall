@@ -3,19 +3,25 @@
 
 @section('content')
 <div class="page-header">
-    <h1 class="page-title">🍽️ Gerenciar Mesas</h1>
-    <a href="{{ route('tables.create') }}" class="btn btn-accent">
-        + Nova Mesa
-    </a>
+    <div>
+        <p class="page-eyebrow"><x-icon name="table" :size="13" /> Salão</p>
+        <h1 class="page-title">Gerenciar mesas</h1>
+        <p class="page-subtitle">Cada mesa tem o seu QR Code — ative, edite ou imprima quando precisar.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ route('tables.create') }}" class="btn btn-accent">
+            <x-icon name="plus" :size="16" /> Nova mesa
+        </a>
+    </div>
 </div>
 
 <div class="card">
-    <div class="card-body" style="padding:0;">
+    <div class="card-body card-body--flush">
         @if($tables->isEmpty())
             <div class="empty-state">
-                <span class="empty-icon">🍽️</span>
+                <span class="empty-icon"><x-icon name="table" :size="24" /></span>
                 <p>Nenhuma mesa cadastrada.</p>
-                <a href="{{ route('tables.create') }}" class="btn btn-accent">Criar primeira mesa</a>
+                <a href="{{ route('tables.create') }}" class="btn btn-accent" style="margin-top:0.5rem;">Criar primeira mesa</a>
             </div>
         @else
             <table class="data-table">
@@ -28,7 +34,7 @@
                         <th>Nome de exibição</th>
                         <th>Etiqueta NFC</th>
                         <th>Situação</th>
-                        <th>Chamados Ativos</th>
+                        <th>Chamados ativos</th>
                         <th>Ações</th>
                     </tr>
                 </thead>
@@ -36,17 +42,13 @@
                     @foreach($tables as $table)
                     <tr>
                         @if(!auth()->user()->empresa_id)
-                        <td style="color:var(--accent);font-size:0.875rem;">
+                        <td style="color:var(--text-secondary);font-size:0.875rem;">
                             {{ $table->company?->nome ?? '—' }}
                         </td>
                         @endif
-                        <td>
-                            <strong>{{ $table->identificador }}</strong>
-                        </td>
-                        <td style="color:var(--text-secondary);">
-                            {{ $table->nome_exibicao ?? '—' }}
-                        </td>
-                        <td style="font-size:0.78rem;color:var(--text-muted);font-family:monospace;">
+                        <td><strong>{{ $table->identificador }}</strong></td>
+                        <td style="color:var(--text-secondary);">{{ $table->nome_exibicao ?? '—' }}</td>
+                        <td style="font-size:0.78rem;color:var(--text-muted);font-family:ui-monospace,monospace;">
                             {{ $table->identificador_etiqueta_nfc ?? '—' }}
                         </td>
                         <td>
@@ -54,9 +56,9 @@
                                 @csrf
                                 <button type="submit"
                                         class="status-badge {{ $table->ativo ? 'status-concluido' : 'status-cancelado' }}"
-                                        style="cursor:pointer;border:none;font:inherit;padding:0.25rem 0.6rem;"
+                                        style="cursor:pointer;border:none;font:inherit;padding:0.28rem 0.6rem;"
                                         title="Clique para {{ $table->ativo ? 'desativar' : 'ativar' }} esta mesa">
-                                    {{ $table->ativo ? '✅ Ativa' : '❌ Inativa' }}
+                                    {{ $table->ativo ? 'Ativa' : 'Inativa' }}
                                 </button>
                             </form>
                         </td>
@@ -70,7 +72,7 @@
                         <td>
                             <div class="actions-cell">
                                 <a href="{{ route('tables.qr', $table) }}" class="btn btn-ghost btn-sm" title="Ver QR Code">
-                                    📷 QR
+                                    <x-icon name="qr" :size="14" /> QR
                                 </a>
                                 <a href="{{ route('tables.edit', $table) }}" class="btn btn-outline btn-sm">
                                     Editar
@@ -90,7 +92,7 @@
                 </tbody>
             </table>
 
-            <div class="pagination-wrapper" style="padding:1rem 1.5rem;">
+            <div class="pagination-wrapper">
                 {{ $tables->links() }}
             </div>
         @endif

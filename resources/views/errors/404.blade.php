@@ -6,24 +6,17 @@
     <title>404 — Página Não Encontrada | FastCall</title>
     @vite(['resources/css/app.css'])
 </head>
-<body class="client-page">
-    <div class="client-container" style="max-width:480px;text-align:center;">
-        <x-brand class="client-logo" />
-        <div class="client-card" style="padding:2.5rem 1.5rem;">
-            <div style="font-size:3.5rem;margin-bottom:1rem;">🔍</div>
-            <h1 style="font-size:1.8rem;font-weight:800;color:var(--accent);margin-bottom:0.5rem;">404</h1>
-            <h2 style="font-size:1.2rem;font-weight:700;color:var(--text-primary);margin-bottom:1rem;">Página Não Encontrada</h2>
-            <p style="color:var(--text-secondary);font-size:0.95rem;line-height:1.6;margin-bottom:2rem;">
-                O link acessado não existe, foi desativado ou o QR Code escaneado é inválido.
-            </p>
-            <div style="display:flex;gap:0.75rem;justify-content:center;">
-                <a href="{{ url('/') }}" class="btn btn-accent" style="text-decoration:none;">
-                    🏠 Página Inicial
-                </a>
-                <a href="javascript:history.back()" class="btn btn-outline" style="text-decoration:none;">
-                    ← Voltar
-                </a>
-            </div>
+<body class="error-page">
+    <div class="error-card">
+        <x-brand class="brand-lockup" style="justify-content:center;" />
+        <p class="error-code" style="margin-top:1.2rem;">404</p>
+        <h1 class="error-title">Página não encontrada</h1>
+        <p class="error-text">
+            O link acessado não existe, foi desativado ou o QR Code escaneado é inválido.
+        </p>
+        <div class="error-actions">
+            <a href="{{ url('/') }}" class="btn btn-accent">Página inicial</a>
+            <a href="javascript:history.back()" class="btn btn-outline">Voltar</a>
         </div>
     </div>
 </body>

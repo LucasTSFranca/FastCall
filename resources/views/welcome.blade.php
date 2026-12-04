@@ -1,70 +1,85 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#5b4bf0">
     <title>FastCall — Sistema de Chamados e Filas por QR Code e NFC</title>
-    @vite(['resources/css/app.css'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="client-page">
-    <div class="client-container" style="max-width: 640px; text-align: center;">
-        <x-brand class="client-logo" />
-        <p style="color: var(--text-secondary); font-size: 1.05rem; margin-bottom: 2rem;">
-            Sistema de Gestão de Filas e Chamados por QR Code / NFC para Restaurantes
-        </p>
-
-        <div class="client-card" style="padding: 2.5rem 2rem; margin-bottom: 1.5rem; text-align: left;">
-            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem;">
-                <span style="font-size: 2rem;">🍽️</span>
-                <div>
-                    <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin: 0;">
-                        Experiência Sem Atrito na Mesa
-                    </h2>
-                    <p style="font-size: 0.875rem; color: var(--text-muted); margin: 0;">
-                        O cliente escaneia o QR Code ou aproxima o celular da tag NFC para entrar na fila de atendimento.
-                    </p>
-                </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem;">
-                <div style="background: var(--bg-secondary); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border);">
-                    <div style="font-size: 1.5rem; margin-bottom: 0.25rem;">📲</div>
-                    <strong style="display: block; font-size: 0.95rem; color: var(--text-primary);">Feito para celular</strong>
-                    <span style="font-size: 0.8rem; color: var(--text-secondary);">Acesse pelo navegador, sem instalar aplicativo.</span>
-                </div>
-                <div style="background: var(--bg-secondary); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border);">
-                    <div style="font-size: 1.5rem; margin-bottom: 0.25rem;">⚡</div>
-                    <strong style="display: block; font-size: 0.95rem; color: var(--text-primary);">Fila atualizada</strong>
-                    <span style="font-size: 0.8rem; color: var(--text-secondary);">Acompanhe o status sem precisar recarregar a página.</span>
-                </div>
-                <div style="background: var(--bg-secondary); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border);">
-                    <div style="font-size: 1.5rem; margin-bottom: 0.25rem;">🎨</div>
-                    <strong style="display: block; font-size: 0.95rem; color: var(--text-primary);">Três temas</strong>
-                    <span style="font-size: 0.8rem; color: var(--text-secondary);">Escolha entre os modos escuro, claro e personalizado.</span>
-                </div>
-                <div style="background: var(--bg-secondary); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border);">
-                    <div style="font-size: 1.5rem; margin-bottom: 0.25rem;">🛡️</div>
-                    <strong style="display: block; font-size: 0.95rem; color: var(--text-primary);">Acesso por perfil</strong>
-                    <span style="font-size: 0.8rem; color: var(--text-secondary);">Recursos adequados para administradores, gerentes e atendentes.</span>
-                </div>
-            </div>
-        </div>
-
-        <div style="display: flex; gap: 1rem; justify-content: center;">
+<body class="landing">
+<div class="landing-inner">
+    <nav class="landing-nav">
+        <x-brand />
+        <div class="landing-actions">
+            <button type="button" class="theme-toggle-btn" data-public-theme-toggle aria-label="Alternar entre tema claro e escuro">
+                <x-icon name="sun" :size="15" class="icon-sun" />
+                <x-icon name="moon" :size="15" class="icon-moon" />
+                Tema
+            </button>
             @auth
-                <a href="{{ route('dashboard') }}" class="btn btn-accent btn-lg" style="text-decoration: none; padding: 0.85rem 2rem;">
-                    🏠 Acessar painel
-                </a>
+                <a href="{{ route('dashboard') }}" class="btn btn-accent">Acessar painel</a>
             @else
-                <a href="{{ route('login') }}" class="btn btn-accent btn-lg" style="text-decoration: none; padding: 0.85rem 2rem;">
-                    🔐 Acessar o sistema
-                </a>
+                <a href="{{ route('login') }}" class="btn btn-accent">Acessar o sistema</a>
             @endauth
         </div>
+    </nav>
 
-        <div style="margin-top: 2.5rem; color: var(--text-muted); font-size: 0.8rem;">
-            FastCall &copy; {{ date('Y') }} — Tecnologia em atendimento gastronômico
+    <section class="landing-hero">
+        <div>
+            <span class="landing-eyebrow"><span class="pulse-dot"></span> Fila em tempo real</span>
+            <h1 class="landing-title">O atendimento do seu salão, <em>sem atrito</em>.</h1>
+            <p class="landing-lead">
+                Sistema de gestão de filas e chamados por QR Code / NFC para restaurantes.
+                O cliente pede pelo telemóvel, a equipa vê na hora.
+            </p>
+            <div class="landing-cta">
+                @auth
+                    <a href="{{ route('dashboard') }}" class="btn btn-accent btn-lg">
+                        <x-icon name="home" :size="18" /> Ir para o painel
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-accent btn-lg">
+                        <x-icon name="bolt" :size="18" /> Entrar no sistema
+                    </a>
+                @endauth
+            </div>
+        </div>
+
+        <div class="landing-media">
+            <img src="{{ asset('images/hero-food.jpg') }}" alt="Mesa de restaurante servida com pratos" fetchpriority="high">
+            <span class="landing-media-badge">
+                <span class="pulse-dot"></span> Mesa 07 chamou o atendente
+            </span>
+        </div>
+    </section>
+
+    <div class="landing-grid">
+        <div class="feature-card">
+            <span class="feature-icon"><x-icon name="device" :size="20" /></span>
+            <strong>Feito para celular</strong>
+            <span>Acesse pelo navegador, sem instalar aplicativo.</span>
+        </div>
+        <div class="feature-card">
+            <span class="feature-icon"><x-icon name="bolt" :size="20" /></span>
+            <strong>Fila atualizada</strong>
+            <span>Acompanhe o status sem precisar recarregar a página.</span>
+        </div>
+        <div class="feature-card">
+            <span class="feature-icon"><x-icon name="palette" :size="20" /></span>
+            <strong>Três temas</strong>
+            <span>Escolha entre os modos escuro, claro e personalizado.</span>
+        </div>
+        <div class="feature-card">
+            <span class="feature-icon"><x-icon name="shield" :size="20" /></span>
+            <strong>Acesso por perfil</strong>
+            <span>Recursos adequados para administradores, gerentes e atendentes.</span>
         </div>
     </div>
+
+    <p class="landing-foot">
+        FastCall &copy; {{ date('Y') }} — Tecnologia em atendimento gastronômico
+    </p>
+</div>
 </body>
 </html>

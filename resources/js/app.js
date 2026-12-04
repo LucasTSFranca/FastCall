@@ -1,11 +1,11 @@
 import './bootstrap';
 
+const root = document.documentElement;
 const themeButtons = document.querySelectorAll('.theme-dot');
 const themeStatus = document.getElementById('theme-status');
 const themeCustomizer = document.getElementById('theme-customizer');
 const customThemeForm = document.getElementById('custom-theme-form');
 const customThemeInputs = document.querySelectorAll('[data-custom-color]');
-const root = document.documentElement;
 
 function selectTheme(theme) {
     root.dataset.theme = theme;
@@ -14,7 +14,9 @@ function selectTheme(theme) {
         button.classList.toggle('active', isSelected);
         button.setAttribute('aria-pressed', String(isSelected));
     });
-    themeCustomizer.hidden = theme !== 'personalizado';
+    if (themeCustomizer) {
+        themeCustomizer.hidden = theme !== 'personalizado';
+    }
 }
 
 function readCustomColors() {
@@ -58,8 +60,10 @@ async function saveTheme(theme, colors = null) {
         throw new Error(validationMessage ?? `A atualização do tema falhou com o código ${response.status}.`);
     }
 
-    themeStatus.textContent = colors ? 'Cores personalizadas salvas.' : 'Aparência atualizada.';
-    themeStatus.dataset.state = 'success';
+    if (themeStatus) {
+        themeStatus.textContent = colors ? 'Cores personalizadas salvas.' : 'Aparência atualizada.';
+        themeStatus.dataset.state = 'success';
+    }
     return response.json();
 }
 
@@ -73,8 +77,10 @@ themeButtons.forEach((button) => {
             await saveTheme(nextTheme);
         } catch (error) {
             selectTheme(previousTheme);
-            themeStatus.textContent = error.message || 'Não foi possível salvar a aparência. Tente novamente.';
-            themeStatus.dataset.state = 'error';
+            if (themeStatus) {
+                themeStatus.textContent = error.message || 'Não foi possível salvar a aparência. Tente novamente.';
+                themeStatus.dataset.state = 'error';
+            }
             console.error('Não foi possível salvar a preferência de tema.', error);
         }
     });
@@ -89,8 +95,39 @@ customThemeForm?.addEventListener('submit', async (event) => {
         applyCustomColors(colors, result.button_text);
         selectTheme('personalizado');
     } catch (error) {
-        themeStatus.textContent = error.message || 'Não foi possível salvar as cores. Tente novamente.';
-        themeStatus.dataset.state = 'error';
+        if (themeStatus) {
+            themeStatus.textContent = error.message || 'Não foi possível salvar as cores. Tente novamente.';
+            themeStatus.dataset.state = 'error';
+        }
         console.error('Não foi possível salvar as cores personalizadas.', error);
     }
 });
+
+/* ── Menu lateral (ecrãs pequenos) ─────────────────────────────────────── */
+document.querySelectorAll('[data-sidebar-open]').forEach((button) => {
+    button.addEventListener('click', () => document.body.classList.add('sidebar-open'));
+});
+
+document.querySelectorAll('[data-sidebar-close]').forEach((element) => {
+    element.addEventListener('click', () => document.body.classList.remove('sidebar-open'));
+});
+
+document.querySelectorAll('.sidebar .nav-link').forEach((link) => {
+    link.addEventListener('click', () => document.body.classList.remove('sidebar-open'));
+});
+
+/* ── Alternador de tema nas páginas públicas ───────────────────────────── */
+const publicThemeToggle = document.querySelector('[data-public-theme-toggle]');
+
+if (publicThemeToggle) {
+    const storedTheme = localStorage.getItem('fastcall-theme');
+    if (storedTheme === 'light' || storedTheme === 'dark') {
+        root.dataset.theme = storedTheme;
+    }
+
+    publicThemeToggle.addEventListener('click', () => {
+        const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = nextTheme;
+        localStorage.setItem('fastcall-theme', nextTheme);
+    });
+}

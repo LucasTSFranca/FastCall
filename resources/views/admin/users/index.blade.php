@@ -3,15 +3,23 @@
 
 @section('content')
 <div class="page-header">
-    <h1 class="page-title">👥 Usuários do Sistema</h1>
-    <a href="{{ route('admin.users.create') }}" class="btn btn-accent">+ Novo Usuário</a>
+    <div>
+        <p class="page-eyebrow"><x-icon name="users" :size="13" /> Administração</p>
+        <h1 class="page-title">Usuários do sistema</h1>
+        <p class="page-subtitle">Contas de administradores, gerentes e atendentes de todas as empresas.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ route('admin.users.create') }}" class="btn btn-accent">
+            <x-icon name="plus" :size="16" /> Novo usuário
+        </a>
+    </div>
 </div>
 
 <div class="card">
-    <div class="card-body" style="padding:0;">
+    <div class="card-body card-body--flush">
         @if($users->isEmpty())
             <div class="empty-state">
-                <span class="empty-icon">👥</span>
+                <span class="empty-icon"><x-icon name="users" :size="24" /></span>
                 <p>Nenhum usuário cadastrado.</p>
             </div>
         @else
@@ -41,13 +49,13 @@
                                 @csrf
                                 <button type="submit"
                                         class="status-badge {{ $user->ativo ? 'status-concluido' : 'status-cancelado' }}"
-                                        style="cursor:pointer;border:none;font:inherit;padding:0.25rem 0.6rem;"
+                                        style="cursor:pointer;border:none;font:inherit;padding:0.28rem 0.6rem;"
                                         title="Clique para {{ $user->ativo ? 'desativar' : 'ativar' }} este usuário">
-                                    {{ $user->ativo ? '✅ Ativo' : '❌ Inativo' }}
+                                    {{ $user->ativo ? 'Ativo' : 'Inativo' }}
                                 </button>
                             </form>
                             @else
-                                <span class="status-badge status-concluido" title="Você não pode desativar seu próprio perfil">✅ Ativo (você)</span>
+                                <span class="status-badge status-concluido" title="Você não pode desativar seu próprio perfil">Ativo (você)</span>
                             @endif
                         </td>
                         <td>
@@ -66,7 +74,7 @@
                     @endforeach
                 </tbody>
             </table>
-            <div style="padding:1rem 1.5rem;">{{ $users->links() }}</div>
+            <div class="pagination-wrapper">{{ $users->links() }}</div>
         @endif
     </div>
 </div>

@@ -2,10 +2,15 @@
 @section('title', isset($company) ? 'Editar Empresa' : 'Nova Empresa')
 
 @section('content')
-<div style="max-width:560px; margin: 0 auto;">
-    <div class="page-header" style="justify-content:space-between; margin-bottom:1.5rem;">
-        <h1 class="page-title">{{ isset($company) ? '✏️ Editar Empresa' : '➕ Nova Empresa' }}</h1>
-        <a href="{{ route('admin.companies.index') }}" class="btn btn-ghost">← Voltar</a>
+<div class="form-narrow">
+    <div class="page-header" style="margin-bottom:1.5rem;">
+        <div>
+            <p class="page-eyebrow"><x-icon name="building" :size="13" /> Administração</p>
+            <h1 class="page-title">{{ isset($company) ? 'Editar empresa' : 'Nova empresa' }}</h1>
+        </div>
+        <a href="{{ route('admin.companies.index') }}" class="btn btn-ghost">
+            <x-icon name="arrow-left" :size="16" /> Voltar
+        </a>
     </div>
 
     <div class="card">
@@ -18,7 +23,7 @@
                 @if(isset($company)) @method('PUT') @endif
 
                 <div class="form-group">
-                    <label class="form-label" for="nome">Nome da Empresa *</label>
+                    <label class="form-label" for="nome">Nome da empresa *</label>
                     <input id="nome" type="text" name="nome" class="form-input" required
                            value="{{ old('nome', $company?->nome) }}" placeholder="Restaurante Exemplo">
                     @error('nome') <span class="form-error">{{ $message }}</span> @enderror
@@ -50,15 +55,13 @@
                                {{ (bool) old('ativo', $company ? $company->ativo : true) ? 'checked' : '' }}>
                         <span class="form-label" style="margin:0;">Empresa ativa</span>
                     </label>
-                    <small style="color:var(--text-muted);font-size:0.78rem;margin-top:0.25rem;">
-                        Empresas inativas não permitem novos atendimentos.
-                    </small>
+                    <span class="form-hint">Empresas inativas não permitem novos atendimentos.</span>
                 </div>
 
-                <div style="display:flex;gap:0.75rem;justify-content:flex-end;margin-top:1.5rem;">
+                <div class="form-actions">
                     <a href="{{ route('admin.companies.index') }}" class="btn btn-ghost">Cancelar</a>
                     <button type="submit" class="btn btn-accent">
-                        {{ isset($company) ? 'Salvar Alterações' : 'Criar Empresa' }}
+                        {{ isset($company) ? 'Salvar alterações' : 'Criar empresa' }}
                     </button>
                 </div>
             </form>
