@@ -94,6 +94,51 @@ class AttendanceReportTest extends TestCase
             ->assertSee('>2<', false);
     }
 
+    public function test_administrator_can_filter_report_by_call_date_and_export_the_date(): void
+    {
+        [$company, $attendant] = $this->createAttendedService();
+        $firstCall = QueueCall::firstOrFail();
+        $firstCall->update(['chamado_em' => '2026-02-10 09:00:00']);
+        QueueCall::create([
+            'empresa_id' => $company->id,
+            'mesa_id' => $firstCall->mesa_id,
+            'atendente_id' => $attendant->id,
+            'posicao' => 2,
+            'tipo_servico' => 'pedir_conta',
+            'situacao' => 'concluido',
+            'chamado_em' => '2026-02-12 09:00:00',
+            'encerrado_em' => '2026-02-12 09:05:00',
+        ]);
+        $admin = User::factory()->create([
+            'perfil' => 'administrador',
+            'ativo' => true,
+        ]);
+
+        $filters = [
+            'data_inicio' => '2026-02-10',
+            'data_fim' => '2026-02-10',
+        ];
+
+        $this->actingAs($admin)
+            ->get(route('reports.index', $filters))
+            ->assertOk()
+            ->assertSee('10/02/2026')
+            ->assertDontSee('12/02/2026')
+            ->assertSee('>1<', false);
+
+        $export = $this->get(route('reports.export', $filters))
+            ->assertOk()
+            ->assertDownload('relatorio-atendimentos.csv');
+
+        $this->assertStringContainsString('2026-02-10', $export->streamedContent());
+        $this->assertStringNotContainsString('2026-02-12', $export->streamedContent());
+
+        $this->get(route('reports.index', [
+            'data_inicio' => '2026-02-12',
+            'data_fim' => '2026-02-10',
+        ]))->assertSessionHasErrors('data_fim');
+    }
+
     private function createAttendedService(
         string $companyName = 'Restaurante Relatório',
         string $attendantName = 'Atendente Relatório'

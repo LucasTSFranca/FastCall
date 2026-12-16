@@ -6,9 +6,12 @@
     <div>
         <p class="page-eyebrow"><x-icon name="chart" :size="13" /> Análise</p>
         <h1 class="page-title">Relatório de atendimentos</h1>
-        <p class="page-subtitle">Filtre por empresa, pessoa ou serviço e exporte o resumo em CSV.</p>
+        <p class="page-subtitle">Filtre por empresa, pessoa, serviço ou período; exporte ou imprima o relatório.</p>
     </div>
     <div class="header-actions">
+        <button type="button" class="btn btn-ghost" onclick="window.print()">
+            Imprimir
+        </button>
         <a href="{{ route('reports.export', array_filter($filters)) }}" class="btn btn-accent">
             <x-icon name="download" :size="16" /> Exportar CSV
         </a>
@@ -61,6 +64,18 @@
                 </select>
             </div>
 
+            <div class="form-group">
+                <label class="form-label" for="data_inicio">Data inicial</label>
+                <input class="form-input" type="date" id="data_inicio" name="data_inicio"
+                    value="{{ $filters['data_inicio'] ?? '' }}">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="data_fim">Data final</label>
+                <input class="form-input" type="date" id="data_fim" name="data_fim"
+                    value="{{ $filters['data_fim'] ?? '' }}">
+            </div>
+
             <div class="form-group report-filter-actions">
                 <button type="submit" class="btn btn-accent">Aplicar filtros</button>
                 <a href="{{ route('reports.index') }}" class="btn btn-ghost">Limpar</a>
@@ -97,6 +112,7 @@
             <table class="data-table">
                 <thead>
                     <tr>
+                        <th>Data</th>
                         <th>Empresa</th>
                         <th>Atendente</th>
                         <th>Serviço</th>
@@ -107,6 +123,7 @@
                 <tbody>
                     @foreach($rows as $row)
                         <tr>
+                            <td>{{ \Illuminate\Support\Carbon::parse($row->data)->format('d/m/Y') }}</td>
                             <td><strong>{{ $row->empresa }}</strong></td>
                             <td style="color:var(--text-secondary);">{{ $row->atendente ?? 'Não atribuído' }}</td>
                             <td>{{ $serviceTypes[$row->tipo_servico] ?? $row->tipo_servico }}</td>

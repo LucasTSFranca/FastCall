@@ -60,10 +60,11 @@ class ReportController extends Controller
 
             fputcsv($output, ['Total de atendimentos registrados', $total], ';');
             fputcsv($output, []);
-            fputcsv($output, ['Empresa', 'Atendente', 'Serviço', 'Situação', 'Quantidade'], ';');
+            fputcsv($output, ['Data', 'Empresa', 'Atendente', 'Serviço', 'Situação', 'Quantidade'], ';');
 
             foreach ($rows as $row) {
                 fputcsv($output, [
+                    $row->data,
                     $row->empresa,
                     $row->atendente ?? 'Não atribuído',
                     QueueCall::SERVICE_TYPES[$row->tipo_servico] ?? $row->tipo_servico,
@@ -80,10 +81,17 @@ class ReportController extends Controller
 
     private function validatedFilters(Request $request): array
     {
+        $endDateRules = ['nullable', 'date'];
+        if ($request->filled('data_inicio')) {
+            $endDateRules[] = 'after_or_equal:data_inicio';
+        }
+
         $filters = $request->validate([
             'empresa_id' => ['nullable', 'integer', Rule::exists('empresas', 'id')],
             'atendente_id' => ['nullable', 'integer', Rule::exists('users', 'id')],
             'tipo_servico' => ['nullable', Rule::in(array_keys(QueueCall::SERVICE_TYPES))],
+            'data_inicio' => ['nullable', 'date'],
+            'data_fim' => $endDateRules,
         ]);
 
         if (! auth()->user()->isAdmin()) {
@@ -115,6 +123,14 @@ class ReportController extends Controller
             ->when(
                 ! empty($filters['tipo_servico']),
                 fn (Builder $query) => $query->where('chamados.tipo_servico', $filters['tipo_servico'])
+            )
+            ->when(
+                ! empty($filters['data_inicio']),
+                fn (Builder $query) => $query->whereDate('chamados.chamado_em', '>=', $filters['data_inicio'])
+            )
+            ->when(
+                ! empty($filters['data_fim']),
+                fn (Builder $query) => $query->whereDate('chamados.chamado_em', '<=', $filters['data_fim'])
             );
     }
 
@@ -122,6 +138,7 @@ class ReportController extends Controller
     {
         return $query
             ->select([
+                DB::raw('DATE(chamados.chamado_em) as data'),
                 'empresas.nome as empresa',
                 'atendentes.nome as atendente',
                 'chamados.tipo_servico',
@@ -133,9 +150,11 @@ class ReportController extends Controller
                 'empresas.nome',
                 'atendentes.id',
                 'atendentes.nome',
+                DB::raw('DATE(chamados.chamado_em)'),
                 'chamados.tipo_servico',
                 'chamados.situacao',
             ])
+            ->orderBy('data')
             ->orderBy('empresas.nome')
             ->orderBy('atendentes.nome')
             ->orderBy('chamados.tipo_servico')
