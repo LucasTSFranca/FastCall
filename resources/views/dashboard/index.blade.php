@@ -93,7 +93,7 @@
                         <th>#</th>
                         <th>Mesa</th>
                         <th>Situação</th>
-                        <th>Aguardando</th>
+                        <th>Tempo de espera</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -108,7 +108,7 @@
                             </span>
                         </td>
                         <td style="color:var(--text-muted);font-size:0.85rem;">
-                            {{ $call->chamado_em->diffForHumans() }}
+                            {{ $call->waiting_time }}
                         </td>
                         <td style="text-align:right;">
                             <a href="{{ route('queue.index') }}" class="btn btn-ghost btn-sm">Gerir</a>

@@ -111,7 +111,8 @@ class QueueController extends Controller
 
         $query = QueueCall::active();
 
-        if ($this->companyId()) {
+        if (auth()->user()->isManager()) {
+            abort_if(! $this->companyId(), 403);
             $query->where('empresa_id', $this->companyId());
         }
 

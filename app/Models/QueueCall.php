@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -100,6 +101,11 @@ class QueueCall extends Model
     /** Tempo de espera formatado */
     public function getWaitingTimeAttribute(): string
     {
-        return $this->chamado_em->diffForHumans();
+        $requestedAt = $this->created_at ?? $this->chamado_em;
+
+        return $requestedAt->diffForHumans(
+            $this->atendimento_iniciado_em ?? now(),
+            CarbonInterface::DIFF_ABSOLUTE
+        );
     }
 }

@@ -67,7 +67,9 @@ Route::middleware(['auth', 'ensure.active'])->group(function () {
         Route::post('/{call}/attend', [QueueController::class, 'attend'])->name('attend');
         Route::post('/{call}/close', [QueueController::class, 'close'])->name('close');
         Route::post('/close-batch', [QueueController::class, 'closeBatch'])->name('close.batch');
-        Route::delete('/clear-all', [QueueController::class, 'clearAll'])->name('clear.all');
+        Route::delete('/clear-all', [QueueController::class, 'clearAll'])
+            ->middleware('role:gerente,administrador')
+            ->name('clear.all');
     });
 });
 
