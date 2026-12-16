@@ -54,7 +54,7 @@
                             <th>Mesa</th>
                             <th>Serviço</th>
                             <th>Situação</th>
-                            <th>Aguardando há</th>
+                            <th>Tempo de espera</th>
                             <th>Atendente</th>
                             <th style="width:200px;">Ações</th>
                         </tr>
@@ -94,7 +94,7 @@
                                     </span>
                                 </td>
                                 <td style="color:var(--text-muted);font-size:0.85rem;">
-                                    {{ $call->chamado_em->diffForHumans() }}
+                                    {{ $call->waiting_time }}
                                 </td>
                                 <td style="color:var(--text-secondary);font-size:0.875rem;">
                                     {{ $call->attendant?->nome ?? '—' }}

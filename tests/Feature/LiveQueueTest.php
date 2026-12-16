@@ -66,6 +66,87 @@ class LiveQueueTest extends TestCase
             ->assertSee('Aguardando');
     }
 
+    public function test_waiting_time_stops_increasing_when_a_call_is_attended(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-15 12:00:00'));
+
+        $company = Company::create([
+            'nome' => 'Restaurante de teste',
+            'identificador' => 'restaurante-de-teste',
+            'tema' => 'dark',
+            'ativo' => true,
+        ]);
+        $user = User::factory()->create([
+            'empresa_id' => $company->id,
+            'perfil' => 'atendente',
+            'ativo' => true,
+        ]);
+        $table = RestaurantTable::create([
+            'empresa_id' => $company->id,
+            'identificador' => '11',
+            'ativo' => true,
+        ]);
+        $call = QueueCall::create([
+            'empresa_id' => $company->id,
+            'mesa_id' => $table->id,
+            'atendente_id' => $user->id,
+            'posicao' => 1,
+            'tipo_servico' => 'atendimento',
+            'situacao' => 'em_atendimento',
+            'chamado_em' => now()->subMinutes(20),
+            'atendimento_iniciado_em' => now()->subMinutes(5),
+        ]);
+        $call->forceFill(['created_at' => now()->subMinutes(20)])->save();
+
+        Livewire::actingAs($user)
+            ->test(LiveQueue::class)
+            ->assertSee('Tempo de espera')
+            ->assertSee('5 minutos')
+            ->assertDontSee('20 minutos');
+
+        Carbon::setTestNow();
+    }
+
+    public function test_waiting_time_uses_creation_time_when_request_timestamp_is_offset(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-15 12:00:00'));
+
+        $company = Company::create([
+            'nome' => 'Restaurante de teste',
+            'identificador' => 'restaurante-de-teste',
+            'tema' => 'dark',
+            'ativo' => true,
+        ]);
+        $user = User::factory()->create([
+            'empresa_id' => $company->id,
+            'perfil' => 'atendente',
+            'ativo' => true,
+        ]);
+        $table = RestaurantTable::create([
+            'empresa_id' => $company->id,
+            'identificador' => '12',
+            'ativo' => true,
+        ]);
+        $call = QueueCall::create([
+            'empresa_id' => $company->id,
+            'mesa_id' => $table->id,
+            'atendente_id' => $user->id,
+            'posicao' => 1,
+            'tipo_servico' => 'atendimento',
+            'situacao' => 'em_atendimento',
+            'chamado_em' => now()->subHours(5)->subMinutes(5),
+            'atendimento_iniciado_em' => now(),
+        ]);
+        $call->forceFill(['created_at' => now()->subMinutes(5)])->save();
+
+        Livewire::actingAs($user)
+            ->test(LiveQueue::class)
+            ->assertSee('5 minutos')
+            ->assertDontSee('5 horas');
+
+        Carbon::setTestNow();
+    }
+
     public function test_queue_notifies_staff_when_a_waiting_call_exceeds_five_minutes(): void
     {
         Carbon::setTestNow(now());

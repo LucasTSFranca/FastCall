@@ -1636,7 +1636,6 @@ p {
 .landing {
   position: relative;
   min-height: 100vh;
-  overflow: hidden;
   background:
     radial-gradient(60rem 40rem at 82% -12%, rgba(109, 91, 255, 0.16), transparent 62%),
     radial-gradient(46rem 34rem at 6% 4%, rgba(59, 201, 245, 0.12), transparent 60%),

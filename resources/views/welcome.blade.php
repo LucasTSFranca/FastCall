@@ -31,7 +31,7 @@
             <h1 class="landing-title">O atendimento do seu salão, <em>sem atrito</em>.</h1>
             <p class="landing-lead">
                 Sistema de gestão de filas e chamados por QR Code / NFC para restaurantes.
-                O cliente pede pelo telemóvel, a equipa vê na hora.
+                O cliente pede pelo smarthphone, a equipe vê na hora.
             </p>
             <div class="landing-cta">
                 @auth
@@ -49,7 +49,7 @@
         <div class="landing-media">
             <img src="{{ asset('images/hero-food.jpg') }}" alt="Mesa de restaurante servida com pratos" fetchpriority="high">
             <span class="landing-media-badge">
-                <span class="pulse-dot"></span> Mesa 07 chamou o atendente
+                <span class="pulse-dot"></span> Mesa X chamou o atendente
             </span>
         </div>
     </section>
