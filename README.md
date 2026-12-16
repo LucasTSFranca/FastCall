@@ -4,7 +4,6 @@ Sistema web de chamados e gestão de filas para restaurantes e outros estabeleci
 
 **Demonstração:** [fastcall.page.gd](https://fastcall.page.gd)
 
-**Hospedagem de estudos:** [instruções para InfinityFree](DEPLOY-INFINITYFREE.md)
 
 ## Funcionalidades
 
