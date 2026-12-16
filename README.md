@@ -113,8 +113,3 @@ php artisan test
 npm run build
 ```
 
-## Publicação
-
-O projeto inclui um guia para a hospedagem de estudos no InfinityFree: [DEPLOY-INFINITYFREE.md](DEPLOY-INFINITYFREE.md). A hospedagem compartilhada exige preparar localmente as dependências, os recursos frontend e o banco. Confira as limitações e os requisitos atuais do provedor antes de publicar.
-
-Em qualquer hospedagem, configure `APP_ENV=production`, `APP_DEBUG=false`, uma `APP_KEY` segura, credenciais próprias e HTTPS. Não publique nem envie o arquivo `.env` ao GitHub.
